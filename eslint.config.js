@@ -12,6 +12,7 @@ export default tseslint.config(
       ".aws-sam/**",
       "test-results/**",
       "playwright-report/**",
+      "coverage/**",
     ],
   },
   js.configs.recommended,
