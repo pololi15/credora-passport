@@ -1,4 +1,5 @@
 import { type Mode, USDC_CONTRACT } from "@credora/shared";
+import { setTimeout as wait } from "node:timers/promises";
 import { calculate, DAY } from "./metrics";
 import { z } from "zod";
 export { calculate } from "./metrics";
@@ -37,7 +38,6 @@ const envelope = z.object({
   message: z.string(),
   result: z.unknown(),
 });
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 class TemporaryProviderError extends Error {}
 const timestamp = z.object({ timeStamp: z.string().regex(/^\d{1,12}$/) });
 async function getPage(url: URL, signal: AbortSignal, request: typeof fetch) {
@@ -71,6 +71,12 @@ async function getPage(url: URL, signal: AbortSignal, request: typeof fetch) {
   const page = envelope.parse(
     JSON.parse(Buffer.concat(chunks).toString("utf8")),
   );
+  if (
+    page.status === "0" &&
+    typeof page.result === "string" &&
+    /^max rate limit reached\b/i.test(page.result)
+  )
+    throw new TemporaryProviderError();
   if (
     page.status === "0" &&
     page.message.toLowerCase() === "no transactions found" &&
@@ -118,7 +124,7 @@ export function createActivityLoader(
     let retryAvailable = true;
     try {
       for (let page = 1; page <= 3; page++) {
-        if (page > 1) await wait(510);
+        if (page > 1) await wait(510, undefined, { signal });
         const url = new URL("https://api.etherscan.io/v2/api");
         url.search = new URLSearchParams({
           module: "account",
@@ -140,7 +146,7 @@ export function createActivityLoader(
             )
               throw error;
             retryAvailable = false;
-            await wait(600);
+            await wait(1000, undefined, { signal });
             return getPage(url, signal, request);
           },
         );

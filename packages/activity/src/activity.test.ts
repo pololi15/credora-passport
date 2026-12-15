@@ -180,6 +180,28 @@ describe("bounded read-only provider", () => {
   });
 });
 describe("provider resilience", () => {
+  it("recovers from Etherscan's temporary JSON rate limit and leaves permanent failures alone", async () => {
+    const rejected = (result: string) =>
+      Response.json({ status: "0", message: "NOTOK", result });
+    const temporary = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(rejected("Max rate limit reached"))
+      .mockResolvedValueOnce(page([row(1)]));
+    const result = await createActivityLoader(
+      async () => "test",
+      temporary,
+    )(live);
+    expect(result.coverage.observedCount).toBe(1);
+    expect(temporary).toHaveBeenCalledTimes(2);
+
+    const permanent = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(rejected("Invalid API Key"));
+    await expect(
+      createActivityLoader(async () => "test", permanent)(live),
+    ).rejects.toMatchObject({ status: 502 });
+    expect(permanent).toHaveBeenCalledTimes(1);
+  });
   it("continues after out-of-order timestamps and limits its coverage claim", async () => {
     const old = String((asOf.getTime() - 95 * DAY) / 1000);
     const rows = Array.from({ length: 100 }, (_, i) =>
