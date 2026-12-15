@@ -11,3 +11,5 @@ test-results/
 coverage/
 samconfig.toml
 *.log
+
+/entrega/*.mp4

@@ -31,3 +31,5 @@ El 15/12/2026 entre 04:28 y 04:31 UTC se verificó en Linux el [código de aplic
 | T15 | Transversal | Verificación de origen, tamaño de cuerpo, rutas de archivos, límites por sesión y revisión de secretos. |
 
 La URL HTTPS de la demo y la verificación de cuenta, región y persistencia en AWS siguen pendientes. La [ficha de entrega](../SUBMISSION.md) registra los enlaces públicos y el estado del video.
+
+GitHub Actions completó la instalación desde el lockfile, el chequeo completo, la auditoría y las pruebas de navegador en Ubuntu para el mismo SHA. [Ejecución aprobada](https://github.com/pololi15/credora-passport/actions/runs/49463689004).
