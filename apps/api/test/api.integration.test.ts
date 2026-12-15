@@ -37,8 +37,8 @@ const activity: Activity = {
 };
 
 function setup(loader: ActivityLoader = async () => activity) {
-  const store = new MemoryStore();
   let time = start;
+  const store = new MemoryStore(() => time);
   const options = {
     store,
     origin,
@@ -295,6 +295,35 @@ describe("wallet sessions", () => {
     expect((await run.call("/activity/sync", "POST", {}, cookie)).status).toBe(
       503,
     );
+  });
+  it("issues one successor during rotation and accepts a later independent login with a stale cookie", async () => {
+    const run = setup();
+    const previous = await run.session();
+    const rotate = () => run.call("/demo/session", "POST", {}, previous);
+    const results = await Promise.all([rotate(), rotate(), rotate()]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    expect(
+      (await run.call("/session", "GET", undefined, previous)).status,
+    ).toBe(401);
+    expect((await rotate()).status).toBe(409);
+    run.wall(31_000);
+    const account = await realSession(run, previous);
+    expect(
+      (await run.call("/session", "GET", undefined, account.cookie)).status,
+    ).toBe(200);
+  });
+  it("prunes expired local rows and counters during subsequent writes", async () => {
+    let clock = start;
+    const store = new MemoryStore(() => clock);
+    const disposable = key("temporary");
+    const ttl = Math.floor(clock / 1000) + 5;
+    await store.write([
+      { put: { ...disposable, ttl, data: {}, version: "first" } },
+    ]);
+    await store.limit("example", 1, ttl);
+    clock += 61_000;
+    await store.limit("example", 1, ttl + 120);
+    expect(await store.get(disposable)).toBeUndefined();
   });
   it("expires sessions while the item still exists", async () => {
     const run = setup();

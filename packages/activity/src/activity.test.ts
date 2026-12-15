@@ -179,3 +179,56 @@ describe("bounded read-only provider", () => {
     ).toMatchObject({ pageCount: 1, status: "partial", observedCount: 100 });
   });
 });
+describe("provider resilience", () => {
+  it("continues after out-of-order timestamps and limits its coverage claim", async () => {
+    const old = String((asOf.getTime() - 95 * DAY) / 1000);
+    const rows = Array.from({ length: 100 }, (_, i) =>
+      row(i, {
+        timeStamp: i % 2 === 0 ? old : String(asOf.getTime() / 1000 - 10),
+      }),
+    );
+    rows[99] = row(99, { timeStamp: old });
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(page(rows))
+      .mockResolvedValueOnce(page([row(101)]));
+    const result = await createActivityLoader(
+      async () => "test",
+      request,
+    )(live);
+    expect(result.coverage).toMatchObject({
+      pageCount: 2,
+      status: "partial",
+      observedCount: 50,
+    });
+  });
+  it("retries one transient HTTP failure before accepting a valid page", async () => {
+    const request = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("", { status: 503 }))
+      .mockResolvedValueOnce(page([row(1)]));
+    const result = await createActivityLoader(
+      async () => "test",
+      request,
+    )(live);
+    expect(result.coverage).toMatchObject({
+      pageCount: 1,
+      status: "complete",
+      observedCount: 1,
+    });
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+  it("aborts a pending provider read at the overall deadline", async () => {
+    const request: typeof fetch = (_url, options) =>
+      new Promise((_resolve, reject) =>
+        options?.signal?.addEventListener(
+          "abort",
+          () => reject(new Error("aborted")),
+          { once: true },
+        ),
+      );
+    await expect(
+      createActivityLoader(async () => "test", request)(live),
+    ).rejects.toMatchObject({ status: 502 });
+  }, 15500);
+});

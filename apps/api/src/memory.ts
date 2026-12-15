@@ -15,6 +15,20 @@ function index(key: Key): string {
 export class MemoryStore implements Store {
   private rows = new Map<string, Row>();
   private counters = new Map<string, { count: number; ttl: number }>();
+  private nextSweep = 0;
+  constructor(private readonly now: () => number = Date.now) {}
+
+  private pruneExpired() {
+    const time = Math.floor(this.now() / 1000);
+    if (time < this.nextSweep) return;
+    this.nextSweep = time + 60;
+    for (const [id, row] of this.rows) {
+      if (row.ttl <= time) this.rows.delete(id);
+    }
+    for (const [id, counter] of this.counters) {
+      if (counter.ttl <= time) this.counters.delete(id);
+    }
+  }
   async get(key: Key) {
     return structuredClone(this.rows.get(index(key)));
   }
@@ -28,6 +42,7 @@ export class MemoryStore implements Store {
     return { rows, cursor: all.length > limit ? rows.at(-1)?.SK : undefined };
   }
   async write(changes: Change[]) {
+    this.pruneExpired();
     for (const change of changes) {
       const key =
         "put" in change
@@ -52,6 +67,7 @@ export class MemoryStore implements Store {
     }
   }
   async limit(scope: string, limit: number, ttl: number) {
+    this.pruneExpired();
     const count = this.counters.get(scope)?.count ?? 0;
     if (count >= limit) throw new Limited();
     this.counters.set(scope, { count: count + 1, ttl });

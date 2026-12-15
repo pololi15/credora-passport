@@ -38,8 +38,14 @@ const envelope = z.object({
   result: z.unknown(),
 });
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+class TemporaryProviderError extends Error {}
+const timestamp = z.object({ timeStamp: z.string().regex(/^\d{1,12}$/) });
 async function getPage(url: URL, signal: AbortSignal, request: typeof fetch) {
   const response = await request(url, { signal, redirect: "error" });
+  if (response.status === 429 || response.status >= 500) {
+    await response.body?.cancel();
+    throw new TemporaryProviderError();
+  }
   if (!response.ok || !response.body)
     throw new ActivityError(502, "Etherscan no está disponible.");
   const reader = response.body.getReader(),
@@ -107,6 +113,9 @@ export function createActivityLoader(
       rows: unknown[] = [],
       reason: string[] = [];
     let pageCount = 0;
+    let previousTime = Infinity;
+    let ordered = true;
+    let retryAvailable = true;
     try {
       for (let page = 1; page <= 3; page++) {
         if (page > 1) await wait(510);
@@ -122,16 +131,37 @@ export function createActivityLoader(
           apikey: key,
           page: String(page),
         }).toString();
-        const data = await getPage(url, signal, request);
+        const data = await getPage(url, signal, request).catch(
+          async (error) => {
+            if (
+              !(error instanceof TemporaryProviderError) ||
+              !retryAvailable ||
+              signal.aborted
+            )
+              throw error;
+            retryAvailable = false;
+            await wait(600);
+            return getPage(url, signal, request);
+          },
+        );
         pageCount++;
         rows.push(...data);
-        const last = z
-          .object({ timeStamp: z.string().regex(/^\d{1,12}$/) })
-          .safeParse(data.at(-1));
+        for (const event of data) {
+          const parsed = timestamp.safeParse(event);
+          if (!parsed.success) {
+            ordered = false;
+            continue;
+          }
+          const time = Number(parsed.data.timeStamp) * 1000;
+          if (time > previousTime && ordered) {
+            ordered = false;
+            reason.push("El proveedor devolvió eventos fuera de orden.");
+          }
+          previousTime = time;
+        }
         if (
           data.length < 100 ||
-          (last.success &&
-            Number(last.data.timeStamp) * 1000 < asOf.getTime() - 90 * DAY)
+          (ordered && previousTime < asOf.getTime() - 90 * DAY)
         )
           break;
         if (page === 3)

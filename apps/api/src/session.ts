@@ -14,7 +14,14 @@ import {
   unauthorized,
   validate,
 } from "./http.js";
-import { key, type Change, type Store } from "./store.js";
+import {
+  Conflict,
+  key,
+  type Change,
+  type Key,
+  type Row,
+  type Store,
+} from "./store.js";
 
 const challengeInput = z.strictObject({
   address: z.string().refine((value) => isAddress(value)),
@@ -39,6 +46,18 @@ export const sessionSchema = z.discriminatedUnion("mode", [
   }),
 ]);
 export type Session = z.infer<typeof sessionSchema>;
+const retired = z.strictObject({ retired: z.literal(true) });
+
+// Keep a short-lived marker so concurrent responses cannot both issue new cookies.
+// Once it expires a stale browser cookie may start a new, independently authenticated session.
+function retire(previous: Key, entry: Row | undefined, time: number): Change {
+  if (entry && entry.ttl > time && retired.safeParse(entry.data).success)
+    throw new Conflict();
+  return {
+    put: row(previous, { retired: true }, time + 30),
+    expected: entry ? { version: entry.version } : "missing",
+  };
+}
 
 export class Sessions {
   private readonly url: URL;
@@ -77,7 +96,7 @@ export class Sessions {
     const sessionKey = this.currentKey(req);
     if (!sessionKey) throw unauthorized();
     const entry = await live(this.store, sessionKey, time);
-    if (!entry) throw unauthorized();
+    if (!entry || retired.safeParse(entry.data).success) throw unauthorized();
     return { entry, session: sessionSchema.parse(entry.data) };
   }
   async start(
@@ -89,14 +108,15 @@ export class Sessions {
     const value = token();
     const previous = this.currentKey(req);
     const expires = time + 2 * hour;
-    const changes = [
+    const changes: Change[] = [
       ...extra,
       {
         put: row(key("SESSION#" + digest(value)), session, expires),
         expected: "missing" as const,
       },
     ];
-    if (previous) changes.push({ remove: previous });
+    if (previous)
+      changes.push(retire(previous, await this.store.get(previous), time));
     await this.store.write(changes);
     return json(
       this.public(session, expires),
@@ -111,10 +131,8 @@ export class Sessions {
       expiresAt: iso(expires),
     };
   }
-  async end(req: Request) {
-    const previous = this.currentKey(req);
-    if (!previous) throw unauthorized();
-    await this.store.write([{ remove: previous }]);
+  async end(entry: Row, time: number) {
+    await this.store.write([retire(key(entry.PK, entry.SK), entry, time)]);
     return json({ ok: true }, 200, this.cookie("", 0));
   }
   private message(

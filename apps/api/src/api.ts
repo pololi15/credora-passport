@@ -101,7 +101,7 @@ export function createApi({
       return json(sessions.public(session, entry.ttl));
     if (endpoint === "POST /api/logout") {
       validate(empty, input);
-      return sessions.end(req);
+      return sessions.end(entry, time);
     }
     if (endpoint === "POST /api/activity/sync")
       return reports.sync(session, time, input);

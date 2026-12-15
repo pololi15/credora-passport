@@ -23,10 +23,15 @@ Object.assign(process.env, {
   AWS_SECRET_ACCESS_KEY: "local",
   AWS_REGION: "us-east-1",
   AWS_EC2_METADATA_DISABLED: "true",
+  AWS_IGNORE_CONFIGURED_ENDPOINT_URLS: "false",
 });
 delete process.env.AWS_PROFILE;
 delete process.env.AWS_SESSION_TOKEN;
-const client = new DynamoDBClient({});
+const client = new DynamoDBClient({
+  endpoint: "http://127.0.0.1:" + port,
+  region: "us-east-1",
+  credentials: { accessKeyId: "local", secretAccessKey: "local" },
+});
 const table = "passport-test-" + randomUUID();
 const origin = "http://127.0.0.1:4173";
 function instance() {
