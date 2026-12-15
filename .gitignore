@@ -13,3 +13,5 @@ samconfig.toml
 *.log
 
 /entrega/*.mp4
+!/entrega/credora-passport.mp4
+/infrastructure/permisos/CredoraDespliegue.json

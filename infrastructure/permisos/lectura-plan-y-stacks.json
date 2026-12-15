@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadAccountPlan",
+      "Effect": "Allow",
+      "Action": "freetier:GetAccountPlanState",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadProjectStacksInNorthernVirginia",
+      "Effect": "Allow",
+      "Action": "cloudformation:DescribeStacks",
+      "Resource": [
+        "arn:aws:cloudformation:us-east-1:${aws:PrincipalAccount}:stack/credora-hackathon/*",
+        "arn:aws:cloudformation:us-east-1:${aws:PrincipalAccount}:stack/credora-hackathon-artifacts/*"
+      ]
+    }
+  ]
+}

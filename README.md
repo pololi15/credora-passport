@@ -1,16 +1,28 @@
 # Credora Passport
 
-Una persona que recibe USDC puede querer explicar su actividad sin entregar a un tercero toda su wallet. Credora Passport resume 90 días de transferencias en Ethereum y permite compartir un reporte agregado mediante un enlace temporal revocable. Categoría del hackathon **Impacto social**. La utilidad para trabajadores independientes es una hipótesis pendiente de validar con usuarios.
+Una trabajadora independiente que cobra en USDC puede compartir un resumen de su actividad sin entregar todo el historial de su billetera. Credora Passport reúne 90 días de transferencias en Ethereum y permite al titular elegir quién consulta el reporte y cuándo vence el acceso. La categoría del proyecto es **Impacto social**. La utilidad para titulares y receptores sigue pendiente de validación con usuarios.
 
-**Prueba local** · La demo usa datos sintéticos y funciona sin wallet. El modo real pide una firma de mensaje a una cuenta Ethereum para consultar Etherscan V2. La aplicación solo lee actividad. La publicación, la URL HTTPS, la verificación del proveedor y los resultados observados se registran en la [ficha de entrega](docs/SUBMISSION.md).
+**[Ver o descargar el video de la demo (3 min 28 s)](https://raw.githubusercontent.com/pololi15/credora-passport/main/entrega/credora-passport.mp4)** · [Guion sincronizado](docs/GUION.md) · [Resultados de las pruebas](docs/evidence/VALIDACION.md)
+
+En el minuto **1:17** el titular autoriza compartir los totales durante seis horas. En **1:33** el receptor abre el reporte en otra sesión. En **1:47** el titular revoca el enlace y en **1:57** el receptor vuelve a consultarlo. La grabación usa datos sintéticos, narración artificial y subtítulos en español.
+
+### Qué se puede probar hoy
+
+| Recorrido | Estado verificado |
+|---|---|
+| Demo sin wallet | Funciona localmente. Permite crear, compartir, verificar, revocar y borrar un reporte. |
+| Consulta real | El backend local verificó una firma Ethereum y consultó Etherscan V2. Una prueba sobre un pool público observó 291 eventos USDC en tres páginas y marcó la cobertura como parcial. |
+| Infraestructura AWS | Las plantillas SAM y el artefacto Lambda se validaron localmente. La prueba con DynamoDB Local completó 15 solicitudes. El despliegue público en AWS está pendiente. |
 
 ![Inicio de Credora Passport en español](docs/evidence/screens/desktop-inicio.png)
 
 ## Ejecutar
 
-Requisitos de desarrollo: Node.js 24 LTS, npm, Git y Chromium para las pruebas de navegador. Desde la raíz:
+Requisitos de desarrollo: Node.js 24 LTS, npm, Git y Chromium para las pruebas de navegador. En una terminal:
 
 ```bash
+git clone https://github.com/pololi15/credora-passport.git
+cd credora-passport
 npm ci
 npm run build
 npm start
@@ -55,7 +67,7 @@ npm run check:secrets
 
 `check` ejecuta lint, formato, TypeScript, pruebas unitarias, pruebas de integración y build. El escaneo de secretos requiere Gitleaks. Con DynamoDB Local en loopback (puerto predeterminado 18937) ejecuta `npm run test:dynamo-local`. Crea una tabla efímera para probar dos instancias del backend y la elimina al terminar. Para una identidad EOA efímera, `npm run smoke:wallet` hace el recorrido de firma y consulta real usando el origen de `PUBLIC_ORIGIN` o el servidor local. Este último smoke requiere Etherscan configurado. Con una clave gratuita en el entorno, `npm run smoke:provider` comprueba actividad no vacía usando el pool público USDC/WETH de Uniswap V3 en Ethereum, sin persistir un reporte.
 
-Los [resultados y capturas](docs/evidence/) identifican cada ambiente.
+Pasaron 14 pruebas de dominio y proveedor, 26 de integración y 10 de navegador en escritorio y móvil. La cobertura de líneas del paquete de actividad fue del 96,73 %. [Matriz y ambientes](docs/evidence/VALIDACION.md) · [GitHub Actions](https://github.com/pololi15/credora-passport/actions/workflows/ci.yml).
 
 ## Proyecto y entrega
 
@@ -65,7 +77,7 @@ Los [resultados y capturas](docs/evidence/) identifican cada ambiente.
 | API, sesiones, reportes y adaptadores | [apps/api](apps/api) |
 | Contratos Zod | [packages/shared](packages/shared) |
 | Cálculo de actividad y proveedor | [packages/activity](packages/activity) |
-| Infraestructura y operaciones | [infrastructure](infrastructure) · [scripts](scripts) |
+| Infraestructura y operaciones | [Plantillas SAM](infrastructure) · [Permisos de despliegue](infrastructure/permisos/LEEME.md) · [scripts](scripts) |
 | Privacidad y retención | [SECURITY.md](SECURITY.md) |
 | Reglas, historias y calidad | [producto](docs/01-PRODUCTO.md) · [Definition of Done](docs/07-CALIDAD.md) |
 | Presentación | [guion](docs/GUION.md) · [ficha de entrega](docs/SUBMISSION.md) |
