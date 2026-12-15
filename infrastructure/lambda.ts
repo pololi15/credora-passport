@@ -73,6 +73,15 @@ async function dispatch(event: GatewayRequest) {
 
 export async function handler(event: GatewayRequest) {
   const response = await dispatch(event);
+  if (response.status >= 500) {
+    console.warn(
+      JSON.stringify({
+        event: "request_failed",
+        status: response.status,
+        requestId: response.headers.get("x-request-id") ?? undefined,
+      }),
+    );
+  }
   const headers = Object.fromEntries(response.headers);
   delete headers["set-cookie"];
   const cookies = response.headers.getSetCookie();

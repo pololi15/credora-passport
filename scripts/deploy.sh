@@ -2,6 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 case "${1:-}" in bootstrap|preview|apply) ;; *) echo 'Uso: scripts/deploy.sh bootstrap|preview|apply'; exit 2 ;; esac
+change_file=.aws-sam/credora-change-set
+if [[ "$1" == preview ]]; then
+  # A failed preview must never leave an older change set ready to execute.
+  rm -f -- "$change_file"
+fi
 source scripts/cloud-common.sh
 : "${CREDORA_SERVICES_CONFIRMED:?Confirma la elegibilidad regional de los recursos y el rol IAM previsto.}"
 [[ "$CREDORA_SERVICES_CONFIRMED" == yes ]] || exit 1
@@ -45,15 +50,16 @@ if [[ "$1" == preview ]]; then
     --tags Key=Project,Value=CredoraPassport Key=Environment,Value=hackathon >/dev/null
   aws cloudformation wait change-set-create-complete --stack-name "$stack" --change-set-name "$change"
   aws cloudformation describe-change-set --stack-name "$stack" --change-set-name "$change" --query 'Changes[].ResourceChange.[Action,ResourceType,LogicalResourceId,Replacement]' --output table
-  echo "$change" > .aws-sam/credora-change-set
+  echo "$change" > "$change_file"
   echo 'Revisa los recursos y reemplazos del conjunto de cambios antes de aplicarlo.'
 else
-  change=$(cat .aws-sam/credora-change-set)
+  change=$(cat "$change_file")
   [[ "$change" =~ ^credora-[0-9]{8}T[0-9]{6}Z-[0-9]+$ ]] || exit 1
   details=$(aws cloudformation describe-change-set --stack-name "$stack" --change-set-name "$change" --output json)
-  jq -e '.ExecutionStatus == "AVAILABLE" and (.Tags | any(.Key == "Project" and .Value == "CredoraPassport"))' <<<"$details" >/dev/null
+  jq -e '.ExecutionStatus == "AVAILABLE" and (.Tags | any(.Key == "Project" and .Value == "CredoraPassport") and any(.Key == "Environment" and .Value == "hackathon"))' <<<"$details" >/dev/null
   state=$(aws cloudformation describe-stacks --stack-name "$stack" --query 'Stacks[0].StackStatus' --output text)
   aws cloudformation execute-change-set --stack-name "$stack" --change-set-name "$change"
+  rm -f -- "$change_file"
   if [[ "$state" == REVIEW_IN_PROGRESS ]]; then action=stack-create-complete; else action=stack-update-complete; fi
   aws cloudformation wait "$action" --stack-name "$stack"
   aws cloudformation describe-stacks --stack-name "$stack" --query 'Stacks[0].Outputs[?OutputKey==`PublicOrigin`].OutputValue | [0]' --output text

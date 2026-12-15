@@ -34,6 +34,8 @@ Object.assign(process.env, {
   AWS_IGNORE_CONFIGURED_ENDPOINT_URLS: "false",
   AWS_SDK_LOAD_CONFIG: "0",
 });
+delete process.env.AWS_PROFILE;
+delete process.env.AWS_SESSION_TOKEN;
 const db = new DynamoDBClient({
   endpoint: endpoint.origin,
   region: "us-east-1",
