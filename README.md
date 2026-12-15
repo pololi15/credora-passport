@@ -53,7 +53,7 @@ npm audit --audit-level=high
 npm run check:secrets
 ```
 
-`check` ejecuta lint, formato, TypeScript, pruebas unitarias, pruebas de integración y build. El escaneo de secretos requiere Gitleaks. Con DynamoDB Local en loopback (puerto predeterminado 18937) ejecuta `npm run test:dynamo-local`. Crea una tabla efímera para probar dos instancias del backend y la elimina al terminar. Para una identidad EOA efímera, `npm run smoke:wallet` hace el recorrido de firma y consulta real usando el origen de `PUBLIC_ORIGIN` o el servidor local. Este último smoke requiere Etherscan configurado. Con una clave gratuita en el entorno, `npm run smoke:provider` comprueba actividad no vacía usando el contrato público de USDC, sin persistir un reporte.
+`check` ejecuta lint, formato, TypeScript, pruebas unitarias, pruebas de integración y build. El escaneo de secretos requiere Gitleaks. Con DynamoDB Local en loopback (puerto predeterminado 18937) ejecuta `npm run test:dynamo-local`. Crea una tabla efímera para probar dos instancias del backend y la elimina al terminar. Para una identidad EOA efímera, `npm run smoke:wallet` hace el recorrido de firma y consulta real usando el origen de `PUBLIC_ORIGIN` o el servidor local. Este último smoke requiere Etherscan configurado. Con una clave gratuita en el entorno, `npm run smoke:provider` comprueba actividad no vacía usando el pool público USDC/WETH de Uniswap V3 en Ethereum, sin persistir un reporte.
 
 Los [resultados y capturas](docs/evidence/) identifican cada ambiente.
 

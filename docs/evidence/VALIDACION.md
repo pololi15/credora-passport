@@ -26,7 +26,7 @@ El 15/12/2026 entre 04:28 y 04:31 UTC se verificó en Linux el [código de aplic
 | T09 | US-07 | Receptor en un contexto de Chromium independiente, agregado sin detalle de eventos y digest verificado. |
 | T10–T11 | US-07/08 | Revocación, borrado, expiración con filas todavía presentes, aislamiento entre titulares y modos, reemplazo de sesión y salida. |
 | T12 | US-09 | Pendiente en AWS. El smoke emulado ejercitó el bundle SAM y DynamoDB Local. |
-| T13 | US-03/09 | Pendiente la consulta en vivo con credencial gratuita. La firma EOA se comprobó localmente. |
+| T13 | US-03/09 | Verificación en vivo con API local y Etherscan V2 Free el 15/12 a las 04:47 UTC. Wallet efímera firmada: 0 eventos y cobertura completa. Pool público USDC/WETH: 291 eventos observados en tres páginas, cobertura parcial. Ambos comandos terminaron con código 0. Falta la misma comprobación desde Lambda en AWS. |
 | T14 | US-01/04/07 | Teclado, errores, flujo de consentimiento y repetición en ambos tamaños. [Ocho capturas de la demo](screens/). |
 | T15 | Transversal | Verificación de origen, tamaño de cuerpo, rutas de archivos, límites por sesión y revisión de secretos. |
 

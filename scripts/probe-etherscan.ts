@@ -1,12 +1,12 @@
 import { createActivityLoader } from "@credora/activity";
-import { USDC_CONTRACT } from "@credora/shared";
 
-// A public token contract, used only as an index probe. Do not persist an owner or a report.
+// The public Uniswap V3 USDC/WETH pool is a transfer participant. The token
+// contract itself emits Transfer logs but need not receive any USDC.
 const key = process.env.ETHERSCAN_API_KEY;
 if (!key) throw new Error("Falta la clave gratuita en el entorno local.");
 const activity = await createActivityLoader(async () => key)({
   mode: "real",
-  address: USDC_CONTRACT,
+  address: "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
   asOf: new Date(),
 });
 console.log(
