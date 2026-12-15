@@ -32,3 +32,9 @@ Directorio dedicado con las 15 especificaciones, sin código ni historial previo
 04:13 UTC · Motor USDC y contratos compartidos. Vitest detectó una conversión BigInt de un valor decimal malformado durante la validación de filas. Corregida con validaciones secuenciales. Se probaron sumas, precisión, límites UTC, autoenvíos, eventos sin índice, paginación y fallos externos.
 
 04:18 UTC · Backend y persistencia. Commit base de API 8cf578a. Segunda revisión detectó dos casos de concurrencia y cobertura que se reforzaron antes de la entrega. La suite comprueba reemplazos de sesión simultáneos y paginación desordenada. En Lambda emulada, 15 peticiones con instancias frías y DynamoDB Local verificaron la ruta completa. Las dos plantillas SAM pasaron validate --lint. La llamada STS produjo NoCredentials. Faltan URL y persistencia cloud.
+
+## 15/12/2026 04:31 UTC · recuperación y publicación
+
+Se preservó el trabajo que había quedado en el directorio. Interfaz y consentimientos en f3b52a1, reintento del proveedor en 6010935 y controles de despliegue en f6371b6. Desde una instalación con Node 24 y npm ci pasaron 14 pruebas de dominio, 26 de integración y 10 de navegador. Dos plantillas validadas, build SAM y 15 peticiones al artefacto con DynamoDB Local. [Matriz de resultados](evidence/VALIDACION.md).
+
+GitHub confirmó el push de main y el SHA f6371b63ba4d8602b0165d93a696ba8182c1f6b3; la página del [repositorio público](https://github.com/pololi15/credora-passport) respondió 200 sin autenticar. STS devolvió NoCredentials y el navegador abrió las páginas de ingreso de AWS y Etherscan. Se pidió al titular la autenticación y la verificación del plan, sin datos de acceso en el repositorio. Grabación local autorizada; pendiente publicación por el participante.

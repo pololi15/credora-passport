@@ -1,0 +1,73 @@
+# Credora Passport
+
+Una persona que recibe USDC puede querer explicar su actividad sin entregar a un tercero toda su wallet. Credora Passport resume 90 días de transferencias en Ethereum y permite compartir un reporte agregado mediante un enlace temporal revocable. Categoría del hackathon **Impacto social**. La utilidad para trabajadores independientes es una hipótesis pendiente de validar con usuarios.
+
+**Prueba local** · La demo usa datos sintéticos y funciona sin wallet. El modo real pide una firma de mensaje a una cuenta Ethereum para consultar Etherscan V2. La aplicación solo lee actividad. La publicación, la URL HTTPS, la verificación del proveedor y los resultados observados se registran en la [ficha de entrega](docs/SUBMISSION.md).
+
+![Inicio de Credora Passport en español](docs/evidence/screens/desktop-inicio.png)
+
+## Ejecutar
+
+Requisitos de desarrollo: Node.js 24 LTS, npm, Git y Chromium para las pruebas de navegador. Desde la raíz:
+
+```bash
+npm ci
+npm run build
+npm start
+```
+
+Abre **http://127.0.0.1:4173**. Elige **Probar demo**, abre el panel y genera un reporte. Para comprobar el control de acceso, autoriza la vista agregada, crea un enlace, ábrelo en otra sesión de navegador, revócalo desde el reporte original y vuelve a verificarlo. El servidor de desarrollo escucha en loopback. Sus datos duran hasta que termine el proceso.
+
+Para el modo real local, configura `ETHERSCAN_API_KEY` en el entorno del proceso mediante un gestor seguro. Usa el plan gratuito de Etherscan y una wallet EOA en Ethereum mainnet. La firma de inicio de sesión se realiza en la wallet y no consume gas. En AWS el backend lee la clave de SSM. La demo sintética funciona independientemente del proveedor.
+
+## Cómo interpretar el reporte
+
+- **Entradas y salidas** suman eventos USDC del contrato autorizado. **Neto** es su diferencia durante la ventana. Un autoenvío exacto se cuenta aparte. El cálculo opera con enteros y conserva seis decimales.
+- La ventana UTC incluye el límite inicial y excluye el final. La consulta tiene un máximo de tres páginas de cien eventos. Se descartan transferencias con menos de doce confirmaciones. Se informa si faltan confirmaciones, índices estables o páginas. Los periodos parciales quedan marcados.
+- Una entrada puede ser un reembolso, una emisión o un traslado entre cuentas propias. Las cifras no establecen sueldo, patrimonio ni capacidad de pago. El efectivo, los exchanges y las demás redes quedan fuera de la consulta.
+- La firma acredita control puntual de una dirección. El reporte agregado lleva fuente, periodo, cobertura y una huella SHA-256. Al abrirlo, el servidor recalcula esa huella. Esto permite detectar cambios respecto del valor almacenado. No constituye una certificación externa.
+- El receptor ve totales y meses. Los tokens viajan en el fragmento del enlace y el servidor almacena su hash. Un enlace vence en un máximo de 24 horas. Revocarlo impide lecturas futuras. El receptor puede conservar una copia ya obtenida.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    U[Navegador / wallet EOA] --> G[API Gateway HTTP API]
+    R[Receptor con enlace] --> G
+    G --> L[Lambda · React estático y API]
+    L --> D[(DynamoDB · sesiones, actividad y reportes)]
+    L --> S[SSM · clave del proveedor]
+    L --> E[Etherscan V2 · Ethereum USDC]
+    L --> C[CloudWatch Logs]
+```
+
+AWS SAM describe una única función y una tabla. La API y la web se sirven desde el mismo origen. En Lambda el adaptador usa DynamoDB tanto para el modo sintético como para el real. Los recursos de despliegue y sus límites se describen en el [runbook AWS](docs/AWS-RUNBOOK.md). La ejecución del diagrama en una cuenta real requiere los controles de plan, región, identidad y costo del proyecto. Los flujos completos se encuentran en la [especificación de arquitectura](docs/02-ARQUITECTURA.md).
+
+## Verificar
+
+```bash
+npm run check
+npx playwright install chromium
+npm run test:e2e
+npm audit --audit-level=high
+npm run check:secrets
+```
+
+`check` ejecuta lint, formato, TypeScript, pruebas unitarias, pruebas de integración y build. El escaneo de secretos requiere Gitleaks. Con DynamoDB Local en loopback (puerto predeterminado 18937) ejecuta `npm run test:dynamo-local`. Crea una tabla efímera para probar dos instancias del backend y la elimina al terminar. Para una identidad EOA efímera, `npm run smoke:wallet` hace el recorrido de firma y consulta real usando el origen de `PUBLIC_ORIGIN` o el servidor local. Este último smoke requiere Etherscan configurado. Con una clave gratuita en el entorno, `npm run smoke:provider` comprueba actividad no vacía usando el contrato público de USDC, sin persistir un reporte.
+
+Los [resultados y capturas](docs/evidence/) identifican cada ambiente.
+
+## Proyecto y entrega
+
+| Componente | Ubicación |
+|---|---|
+| Web React y Vite | [apps/web](apps/web) |
+| API, sesiones, reportes y adaptadores | [apps/api](apps/api) |
+| Contratos Zod | [packages/shared](packages/shared) |
+| Cálculo de actividad y proveedor | [packages/activity](packages/activity) |
+| Infraestructura y operaciones | [infrastructure](infrastructure) · [scripts](scripts) |
+| Privacidad y retención | [SECURITY.md](SECURITY.md) |
+| Reglas, historias y calidad | [producto](docs/01-PRODUCTO.md) · [Definition of Done](docs/07-CALIDAD.md) |
+| Presentación | [guion](docs/GUION.md) · [ficha de entrega](docs/SUBMISSION.md) |
+
+Trabajo desarrollado en este repositorio a partir de las especificaciones del participante, con asistencia de Codex. La ficha de entrega identifica los datos de equipo pendientes de confirmación. Las licencias de terceros figuran en sus paquetes npm y en los avisos incluidos por las herramientas de build. El propietario conserva la decisión sobre la licencia del proyecto.

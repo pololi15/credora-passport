@@ -30,3 +30,6 @@ Guardar hora UTC real, fase, SHA y próximo paso, bloqueos externos y workaround
 
 ## Ejecución iniciada · 15/12 04:10 UTC
 Con 109 minutos hasta el cierre se paralelizan API, web y empaquetado SAM. El agente principal integra contratos, cálculo, proveedor y pruebas. Se prepara la publicación mientras llega la confirmación de accesos. Conservar el tiempo restante para evidencia y entrega.
+
+## Reanudación · 15/12 04:31 UTC
+Recuperadas las fases 5–8. Interfaz, consentimiento, verificación, pruebas y empaquetado están en main. El participante autorizó publicar en pololi15/credora-passport y producir una grabación local automatizada con voz sintética. Próximas puertas externas: identidad temporal y plan AWS elegible, Etherscan gratuito, recorrido público y formulario.

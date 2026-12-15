@@ -1,0 +1,26 @@
+# Ficha de entrega · Credora Passport
+
+**Categoría** Impacto social. **Enfoque secundario** Inteligencia de datos. **Descripción** Pasaporte de actividad USDC en Ethereum con control de wallet, agregación explicable y acceso temporal revocable. El jurado puede recorrer la demo sintética sin una wallet.
+
+| Requisito | Estado y evidencia |
+|---|---|
+| Originalidad e integrantes | Directorio inicial con especificaciones, historial Git iniciado el 15/12 UTC (14/12 UTC−6). Desarrollo asistido por Codex. El participante debe confirmar los nombres y su registro. |
+| Aplicación y metodología | Implementadas y probadas localmente. [Inicio y reproducción](../README.md), [capturas](evidence/screens/), [arquitectura](02-ARQUITECTURA.md). |
+| AWS real · US-09 | Bloqueado. STS devolvió NoCredentials. No hay región, plan Free ni saldo acreditados para una cuenta autorizada. La Lambda empaquetada funciona con DynamoDB Local. Pendientes despliegue, persistencia real y URL HTTPS. |
+| Repositorio GitHub y CI | [Repositorio público](https://github.com/pololi15/credora-passport), verificado sin sesión el 15/12 a las 04:31 UTC. SHA remoto de la aplicación: f6371b63ba4d8602b0165d93a696ba8182c1f6b3. [Verificación en GitHub Actions](https://github.com/pololi15/credora-passport/actions/runs/49463689004). |
+| Consulta real · US-03 | Conector Etherscan V2 implementado. La lectura en vivo está pendiente de una clave gratuita habilitada localmente o en SSM. Las pruebas de firma usan una cuenta efímera y prueban control EOA sin enviar transacciones. |
+| Demo en video | [Guion de 4:25 previstos](GUION.md) y capturas preparadas. Grabación, duración final, URL y formulario pendientes. |
+| Costo y recursos | Recursos AWS creados en esta ejecución: **0**. El trabajo local no aprovisionó recursos ni generó consumo AWS del proyecto. Factura de la cuenta, créditos y alertas sin verificar. [Dimensionamiento, despliegue y retirada](AWS-RUNBOOK.md). |
+| Plazo y entrega | Según el reglamento resumido por el participante: 15/12/2026 05:59 UTC (01:59 Bolivia). La convocatoria pública confirma los días del hackathon. El DOCX original no estaba en la carpeta. [Convocatoria](https://codigofacilito.com/aws) · [Fuentes](09-FUENTES.md). |
+
+## Checklist del participante
+
+- [x] Propuesta, categoría, alcance social y metodología identificados.
+- [x] README, diagramas, comandos de prueba, capturas y guion preparados.
+- [ ] Confirmar integrantes, inscripción y condiciones del equipo.
+- [ ] Verificar AWS real, plan y región, URL HTTPS y flujo en ventana privada.
+- [x] Publicar el repositorio y verificar el SHA de la aplicación local en el remoto.
+- [ ] Grabar y revisar el video con duración inferior a cinco minutos.
+- [ ] Registrar la URL del video y enviar el formulario oficial dentro de plazo.
+
+Los resultados por criterio de aceptación están en la [matriz de pruebas](evidence/VALIDACION.md). Las funciones P1 de exportación y Bedrock quedaron fuera del MVP.
