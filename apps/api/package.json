@@ -1,0 +1,13 @@
+{
+  "name": "@credora/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "3.1190.0",
+    "@aws-sdk/lib-dynamodb": "3.1190.0",
+    "@credora/shared": "*",
+    "viem": "2.58.13",
+    "zod": "4.6.7"
+  }
+}

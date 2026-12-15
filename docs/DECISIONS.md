@@ -16,3 +16,5 @@ Las decisiones iniciales están en docs/02-ARQUITECTURA.md y docs/05-AWS-COSTOS.
 Fecha UTC, ADR, contexto, opciones, elección, consecuencias/riesgos, autorización si requerida, evidencia y estado. Nunca guardar secretos.
 
 15/12/2026 04:10 UTC. Se adopta el adaptador en memoria exclusivamente para desarrollo local y pruebas. El artefacto Lambda usa DynamoDB obligatoriamente. Se mantiene Bedrock fuera del alcance y se utiliza el correo noreply de GitHub para los commits de esta carpeta.
+
+ADR-008 · 15/12/2026. Fuentes verificadas: [contrato USDC Ethereum de Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses), [consulta ERC-20 por dirección](https://docs.etherscan.io/api-reference/endpoint/tokentx), [Ethereum mainnet disponible en Free Tier](https://docs.etherscan.io/supported-chains). El proveedor puede omitir logIndex. Se conservan los eventos sin índice y se informa cobertura parcial. Tope de 300 eventos, 12 confirmaciones, timeout de lectura total de 12 s. El dato sintético se genera en función del instante de corte y sigue el mismo cálculo.

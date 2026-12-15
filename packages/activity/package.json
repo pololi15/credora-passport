@@ -1,0 +1,11 @@
+{
+  "name": "@credora/activity",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@credora/shared": "*",
+    "zod": "4.6.7"
+  }
+}

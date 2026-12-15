@@ -28,3 +28,5 @@ Preflight y lectura de especificaciones; registrar accesos bloqueantes y comenza
 
 ## 15/12/2026 04:10 UTC · preflight
 Directorio dedicado con las 15 especificaciones, sin código ni historial previo. Git 2.56.1, Node 26.15.0, npm 12.2.3, Docker y gh disponibles. aws y sam ausentes del PATH. GitHub autenticado como pololi15. Quedaban 109 minutos según el reglamento resumido en docs/09. El DOCX original no está en el directorio. Pendientes identidad AWS temporal, región, plan elegible y disponibilidad del parámetro Etherscan. Desarrollo local en paralelo.
+
+04:13 UTC · Motor USDC y contratos compartidos. Vitest detectó una conversión BigInt de un valor decimal malformado durante la validación de filas. Corregida con validaciones secuenciales. Se probaron sumas, precisión, límites UTC, autoenvíos, eventos sin índice, paginación y fallos externos.

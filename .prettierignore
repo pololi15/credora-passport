@@ -1,0 +1,12 @@
+.git/
+.tools/
+.cache/
+.npm/
+dist/
+.aws-sam/
+node_modules/
+test-results/
+playwright-report/
+package-lock.json
+*.md
+infrastructure/template.yaml

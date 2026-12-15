@@ -1,0 +1,41 @@
+{
+  "name": "credora-passport",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "npm run build -w @credora/web && node scripts/build.mjs",
+    "start:local": "node dist/local.mjs",
+    "start": "npm run start:local",
+    "typecheck": "tsc --noEmit && npm run typecheck -w @credora/web",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run packages",
+    "test:integration": "vitest run apps/api infrastructure",
+    "test:e2e": "playwright test",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:unit && npm run test:integration && npm run build",
+    "smoke:cloud": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-ssm": "3.1190.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "globals": "^17.0.0"
+  }
+}
