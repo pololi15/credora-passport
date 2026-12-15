@@ -21,7 +21,11 @@
     "test:integration": "vitest run apps/api infrastructure",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:unit && npm run test:integration && npm run build",
-    "smoke:cloud": "node scripts/smoke.mjs"
+    "smoke:cloud": "node scripts/smoke.mjs",
+    "test:dynamo-local": "node scripts/test-dynamo-local.mjs",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "smoke:wallet": "node scripts/smoke-wallet.mjs",
+    "smoke:provider": "node scripts/probe-etherscan.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-ssm": "3.1190.0"
@@ -32,10 +36,10 @@
     "@types/node": "^24.0.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
+    "globals": "^17.0.0",
     "prettier": "3.10.3",
     "typescript": "~6.0.0",
     "typescript-eslint": "8.76.0",
-    "vitest": "5.1.2",
-    "globals": "^17.0.0"
+    "vitest": "5.1.2"
   }
 }
